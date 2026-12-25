@@ -32,5 +32,11 @@ fun main: int {
     else if (invalidVersion.error == "" || invalidArguments.error == "" ||
         invalidDependencyType.error == "" || unknownDependency.error == "" ||
         selfDependency.error == "" || cyclicDependency.error == "") 6
+    else if (testParsePositive("18446744073709551617") != 0) 7
+    else if (testParsePositive("0001") != 1 || testParsePositive("65") != 65 ||
+        testParsePositive("9223372036854775807") != 9223372036854775807) 8
+    else if (testParsePositive("") != 0 || testParsePositive("0") != 0 ||
+        testParsePositive("+1") != 0 || testParsePositive("-1") != 0 ||
+        testParsePositive(" 1") != 0 || testParsePositive("1 ") != 0) 9
     else 0
 }
