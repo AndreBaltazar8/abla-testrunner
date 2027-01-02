@@ -1,5 +1,6 @@
 // Bounded parallel, process-isolated test runner for hosted Abla programs.
 
+import "abla/text"
 import "abla/json"
 import "abla/fs"
 import "abla/io"
@@ -97,33 +98,9 @@ class TestLaunch(
 
 fun testEmptySuite(): TestSuite = TestSuite([], [], [], 0, 300000, "build/test-results")
 
-fun testContains(text: string, needle: string): bool {
-    if (needle == "") return true
-    var found = false
-    var offset = 0
-    while (!found && offset + needle.size <= text.size) {
-        if (text.slice(offset, offset + needle.size) == needle) found = true
-        offset = offset + 1
-    }
-    found
-}
+fun testContains(text: string, needle: string): bool = text.contains(needle)
 
-fun testReplace(text: string, needle: string, replacement: string): string {
-    if (needle == "") return text
-    var output = ""
-    var offset = 0
-    while (offset < text.size) {
-        if (offset + needle.size <= text.size &&
-            text.slice(offset, offset + needle.size) == needle) {
-            output = "$output$replacement"
-            offset = offset + needle.size
-        } else {
-            output = "$output${text.slice(offset, offset + 1)}"
-            offset = offset + 1
-        }
-    }
-    output
-}
+fun testReplace(text: string, needle: string, replacement: string): string = text.replace(needle, replacement)
 
 fun testExpand(
     value: string,
@@ -159,9 +136,7 @@ fun testSafeName(name: string): string {
     var index = 0
     while (index < name.size) {
         val byte = name[index]
-        if ((byte >= 48 && byte <= 57) ||
-            (byte >= 65 && byte <= 90) ||
-            (byte >= 97 && byte <= 122) || byte == 45 || byte == 95) {
+        if (asciiIsAlphanumeric(byte) || byte == 45 || byte == 95) {
             output = "$output${name.slice(index, index + 1)}"
         } else output = "${output}_"
         index = index + 1
